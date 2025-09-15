@@ -14,8 +14,8 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::get();
-        return response()->json(['data'=> $users, 'status'=> true, 'message' => 'Fetch data success']);
+        $users = User::get(); // select * from users ( menampilkan semua data user);
+        return response()->json([ 'status'=> true, 'message' => 'Fetch data success', 'data'=> $users,]);
     }
 
     /**
@@ -59,6 +59,21 @@ class UserController extends Controller
     public function show(string $id)
     {
         //
+        try {
+            $user = User::find($id);
+            // $user = User::where('id', $id)->first();
+            return response()->json([
+                'status' => true,
+                'message' => 'edit data user success',
+                'data' => $user,
+            ]);
+        } catch (\Throwable $th) {
+             return response()->json([
+                'status'=> false,
+                'message'=> $th->getMessage(),
+            ], 500);
+        }
+
     }
 
     /**
@@ -75,6 +90,26 @@ class UserController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        try {
+            $user = User::findOrFail($id); // menampilkan blank 404
+            // $user = User::find(); //blank
+            $user->name = $request->name;
+            if ($request->filled('password')) {
+                $user->password = $request->password;
+            }
+            $user->email = $request->email;
+            $user->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'update user success',
+                'data' => $user,
+        ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status'=> false,
+                'message'=> $th->getMessage(),
+            ], 500);
+        }
     }
 
     /**
@@ -82,6 +117,17 @@ class UserController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        try {
+            User::find($id)->delete();
+            return response()->json([
+                'status' => true,
+                'message' => 'Delete Success',
+            ]);
+        } catch (\Throwable $th) {
+          return response()->json([
+                'status'=> false,
+                'message'=> $th->getMessage(),
+            ], 500);
+        }
     }
 }
